@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?><ns7:AIXMBasicMessage xmlns:ns7="http://www.aixm.aero/schema/5.1/message" xmlns:ns1="http://www.opengis.net/gml/3.2" xmlns:ns2="http://www.w3.org/1999/xlink" xmlns:ns3="http://www.aixm.aero/schema/5.1" xmlns:ns4="http://www.isotc211.org/2005/gco" xmlns:ns5="http://www.isotc211.org/2005/gmd" xmlns:ns6="http://www.isotc211.org/2005/gts" ns1:id="HR_aixmBasicMessage">
+    <ns1:name>HR_AIXM</ns1:name>
+    <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_0">
+            <ns1:name>JAS1J</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_0">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_0">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_1">
+            <ns1:name>JAS1P</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_1">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_1">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_2">
+            <ns1:name>JAS1R</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_2">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_2">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_3">
+            <ns1:name>JDS1R</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_3">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_3">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_4">
+            <ns1:name>JDBOJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_4">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_4">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_5">
+            <ns1:name>JDBPJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_5">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_5">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_6">
+            <ns1:name>JDBPP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_6">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_6">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_7">
+            <ns1:name>JDDBJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_7">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_7">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_8">
+            <ns1:name>JDDBP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_8">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_8">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_9">
+            <ns1:name>JDDNW</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_9">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_9">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_10">
+            <ns1:name>JDHUK</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_10">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_10">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_11">
+            <ns1:name>JDIDJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_11">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_11">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_12">
+            <ns1:name>JDIDP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_12">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_12">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_13">
+            <ns1:name>JDMLJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_13">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_13">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_14">
+            <ns1:name>JDOCS</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_14">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_14">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_15">
+            <ns1:name>JGBPJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_15">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_15">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_16">
+            <ns1:name>JGBPP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_16">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_16">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_17">
+            <ns1:name>JGDBJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_17">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_17">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_18">
+            <ns1:name>JGDBP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_18">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_18">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_19">
+            <ns1:name>JGDNJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_19">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_19">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_20">
+            <ns1:name>JGDNP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_20">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_20">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_21">
+            <ns1:name>JGIDJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_21">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_21">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_22">
+            <ns1:name>JGIDP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_22">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_22">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_23">
+            <ns1:name>JGMLJ</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_23">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_23">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_24">
+            <ns1:name>JGMLP</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_24">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_24">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+    <ns7:hasMember>
+        <ns3:RouteSegment ns1:id="HR_routeSegment_25">
+            <ns1:name>JGOCS</ns1:name>
+            <ns1:boundedBy xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:nil="true"/>
+            <ns3:timeSlice>
+                <ns3:RouteSegmentTimeSlice ns1:id="HR_routeSegmentTimeSlice_25">
+                    <ns1:validTime/>
+                    <ns3:interpretation>SNAPSHOT</ns3:interpretation>
+                    <ns3:availability>
+                        <ns3:RouteAvailability ns1:id="HR_routeAvailability_25">
+                            <ns3:status>OPEN</ns3:status>
+                        </ns3:RouteAvailability>
+                    </ns3:availability>
+                </ns3:RouteSegmentTimeSlice>
+            </ns3:timeSlice>
+        </ns3:RouteSegment>
+    </ns7:hasMember>
+</ns7:AIXMBasicMessage>

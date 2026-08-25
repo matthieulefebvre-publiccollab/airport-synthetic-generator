@@ -1,0 +1,240 @@
+// =====================================================================
+// 04_dashboard_queries.kql  -  Real-Time Dashboard tile queries
+// Paste each block into a tile. Uses gold materialized views where possible.
+// ---------------------------------------------------------------------
+// DASHBOARD PARAMETERS expected (create these in the dashboard first):
+//   _startTime, _endTime  : Time range (built-in). Filters event_time.
+//   _sorter    : multi-select strings. Source: flight_leg | distinct sorter
+//   _flight    : multi-select strings. Source: flight_leg | distinct flight_id
+//   _makeup    : multi-select strings. Source: flight_leg | distinct make_up_id
+//   _alarmPrio : multi-select strings. Values: VERDE, AMARELO, VERMELHO
+// For every multi-select the guard is resilient: `isempty(_param) or "*" in
+//   (_param) or col in (_param)` -> blank/unconfigured/all selection = no filter,
+//   and it still filters when specific values are chosen. Configuring a "*"
+//   Select-all value is optional.
+//
+// TESTING OUTSIDE A DASHBOARD (KQL queryset / Eventhouse editor):
+// Dashboard parameters do not exist there, so `_sorter` etc. fail to resolve.
+// Uncomment this block and prepend it to a single query to smoke-test it.
+// (Leave it commented in the dashboard - the dashboard defines the params.)
+//
+// declare query_parameters(
+//     _startTime:datetime = datetime(2026-07-13T09:00:00Z),
+//     _endTime:datetime   = datetime(2026-07-13T09:15:00Z),
+//     _sorter:string      = "*",
+//     _flight:string      = "*",
+//     _makeup:string      = "*",
+//     _alarmPrio:string   = "*"
+// );
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// TILE: Bank KPI summary (read-rate, planned/read/missing per flight)
+// ---------------------------------------------------------------------
+mv_flight_kpi_latest
+| where isempty(_sorter) or "*" in (_sorter)  or sorter     in (_sorter)
+| where isempty(_flight) or "*" in (_flight)  or flight_id  in (_flight)
+| where isempty(_makeup) or "*" in (_makeup)  or make_up_id in (_makeup)
+| project flight_id, carrier, flight_number, sorter, make_up_id,
+          read_rate, total_bags_planned, total_bags_read, total_bags_missing,
+          first_bag, last_bag
+| order by sorter asc, read_rate asc
+
+// ---------------------------------------------------------------------
+// TILE: Read-rate by sorter over time (line chart) - shows Sorter 2 dip
+// ---------------------------------------------------------------------
+mv_sorter_readrate_30s
+| where event_time between (_startTime .. _endTime)
+| where isempty(_sorter) or "*" in (_sorter) or sorter in (_sorter)
+| where sorter in ("Sorter 1", "Sorter 2")
+| order by event_time asc
+| render timechart with (ycolumns=discharged, series=sorter)
+
+// ---------------------------------------------------------------------
+// TILE: Active equipment alarms (state = Active) - Chute 13 FAULT surfaces
+// ---------------------------------------------------------------------
+mv_alarm_state_latest
+| where event_time between (_startTime .. _endTime)
+| where state == "Active"
+| where isempty(_alarmPrio) or "*" in (_alarmPrio) or event_prio in (_alarmPrio)
+| project event_time, asset_name, subarea, category, event_prio, event_key, text
+| order by event_time desc
+
+// ---------------------------------------------------------------------
+// TILE: Chute 13 incident timeline (fault + repeats + clear)
+// ---------------------------------------------------------------------
+system_alarm_event
+| where event_time between (_startTime .. _endTime)
+| where asset_name == "CHUTE 13"
+| where isempty(_alarmPrio) or "*" in (_alarmPrio) or event_prio in (_alarmPrio)
+| project event_time, category, state, start_time, end_time, duration, text
+| order by event_time asc
+
+// ---------------------------------------------------------------------
+// TILE: EBS dwell distribution before vs during the fault
+// (join to dim_equipment crosswalk to attribute dwell to the faulted sorter)
+// ---------------------------------------------------------------------
+let fault_start = toscalar(
+    system_alarm_event
+    | where asset_name == "CHUTE 13" and category == "FAULT" and state == "Active"
+    | summarize min(start_time));
+mv_ebs_dwell
+| where isnotnull(ebs_in) and isnotnull(ebs_out)
+| where ebs_in between (_startTime .. _endTime)
+| extend dwell_seconds = datetime_diff('second', ebs_out, ebs_in)
+| extend phase = iff(ebs_in >= fault_start, "during/after fault", "pre-fault")
+| summarize p50 = percentile(dwell_seconds, 50),
+            p90 = percentile(dwell_seconds, 90),
+            max_dwell = max(dwell_seconds),
+            bags = count()
+    by phase
+| order by phase asc
+
+// ---------------------------------------------------------------------
+// TILE: Crosswalk in action - map an alarm asset to affected bag flow
+// Which make-up/location does the faulted CHUTE 13 feed, and how many
+// bags stalled there (reached EBS_OUT but never MUP_DISCHARGE)?
+// ---------------------------------------------------------------------
+let faulted_asset = "CHUTE 13";
+let loc = toscalar(dim_equipment
+    | where alarm_asset_name == faulted_asset
+    | project bag_event_location_code);
+bag_event
+| where event_time between (_startTime .. _endTime)
+| where tracking_point_type in ("EBS_OUT", "MUP_DISCHARGE", "TRANSFER_MUP_DISCHARGE")
+| summarize reached_ebs_out = countif(tracking_point_type == "EBS_OUT"),
+            discharged = countif(tracking_point_type in ("MUP_DISCHARGE", "TRANSFER_MUP_DISCHARGE"))
+    by bag_id
+| summarize stalled_bags = countif(reached_ebs_out > 0 and discharged == 0),
+            total = count()
+| extend faulted_asset, feeds_location = loc
+
+// ---------------------------------------------------------------------
+// TILE: Missing bags by sorter (bar) - operational impact of the incident
+// ---------------------------------------------------------------------
+mv_flight_kpi_latest
+| where isempty(_sorter) or "*" in (_sorter)  or sorter     in (_sorter)
+| where isempty(_flight) or "*" in (_flight)  or flight_id  in (_flight)
+| where isempty(_makeup) or "*" in (_makeup)  or make_up_id in (_makeup)
+| summarize total_missing = sum(total_bags_missing),
+            total_planned = sum(total_bags_planned) by sorter
+| extend miss_pct = round(100.0 * total_missing / total_planned, 2)
+| order by miss_pct desc
+| render barchart with (ycolumns=miss_pct, xcolumn=sorter)
+
+// =====================================================================
+// LIVE PULSE tiles - for watching data arrive during the demo.
+// Set the dashboard auto-refresh to 5-10s and time range to "Last 15 minutes".
+// These use time-relative filters (ago/now) so they don't need parameters.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// TILE (column chart): Throughput - bag events per 10s. The live heartbeat.
+// ---------------------------------------------------------------------
+bag_event
+| where event_time > ago(15m)
+| summarize events = count() by bin(event_time, 10s)
+| order by event_time asc
+| render columnchart with (title="Bag events / 10s")
+
+// ---------------------------------------------------------------------
+// TILE (stacked area): Records arriving by family over 10s bins.
+// ---------------------------------------------------------------------
+bhs_raw
+| where event_time > ago(15m)
+| summarize records = count() by bin(event_time, 10s), family
+| order by event_time asc
+| render areachart with (series=family, title="Records / 10s by family")
+
+// ---------------------------------------------------------------------
+// TILE (stat card): Data freshness - how many seconds behind "now".
+// Near 0 = data is streaming live. Grows if the producer stops.
+// ---------------------------------------------------------------------
+bhs_raw
+| summarize last_event = max(event_time)
+| extend seconds_behind = toint(datetime_diff('second', now(), last_event))
+| project seconds_behind, last_event
+
+// ---------------------------------------------------------------------
+// TILE (stat card): Live throughput - records/sec over the last minute.
+// ---------------------------------------------------------------------
+bhs_raw
+| where event_time > ago(1m)
+| summarize c = count()
+| extend records_per_sec = round(c / 60.0, 1)
+| project records_per_sec
+
+// ---------------------------------------------------------------------
+// TILE (stat card): Bags in motion - distinct bags seen in the last minute.
+// ---------------------------------------------------------------------
+bag_event
+| where event_time > ago(1m)
+| summarize live_bags = dcount(bag_id)
+
+// ---------------------------------------------------------------------
+// TILE (table): Live event feed - the newest 50 bag scans, newest first.
+// Great as a scrolling "ticker" next to the charts.
+// ---------------------------------------------------------------------
+bag_event
+| where event_time > ago(15m)
+| project event_time, bag_id, tracking_point_type, location, carrier, flight_number, is_rush_bag
+| order by event_time desc
+| take 50
+
+// =====================================================================
+// LIVE ALARMS - richer visuals for the equipment-alarm story.
+// Auto-refresh 5-10s, time range "Last 15 minutes".
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// TILE (stacked column): Alarms per 30s by severity. Bursts pop visually;
+// the Chute 13 FAULT wave stands out against background WARNING/INFO.
+// ---------------------------------------------------------------------
+system_alarm_event
+| where event_time > ago(15m)
+| summarize alarms = count() by bin(event_time, 30s), category
+| order by event_time asc
+| render columnchart with (kind=stacked, series=category, title="Alarms / 30s by category")
+
+// ---------------------------------------------------------------------
+// TILE (pie / donut): Live active alarms by category - one glance severity mix.
+// Uses arg_max to keep the latest state per alarm, then keeps only Active.
+// ---------------------------------------------------------------------
+system_alarm_event
+| where event_time > ago(15m)
+| summarize arg_max(event_time, state, category) by asset_name, start_time
+| where state == "Active"
+| summarize active = count() by category
+| render piechart with (title="Active alarms by category")
+
+// ---------------------------------------------------------------------
+// TILE (stat card): CHUTE 13 status - the incident indicator.
+// Shows Active (faulted) vs Closed (recovered) + the message. Conditional-
+// format the 'state' column red on "Active" in the tile's formatting panel.
+// ---------------------------------------------------------------------
+system_alarm_event
+| where asset_name == "CHUTE 13"
+| summarize arg_max(event_time, state, category, text)
+| project asset = "CHUTE 13", state, category, text, last_update = event_time
+
+// ---------------------------------------------------------------------
+// TILE (bar): Top faulting assets in the last 15 min - who's noisiest.
+// ---------------------------------------------------------------------
+system_alarm_event
+| where event_time > ago(15m) and category == "FAULT"
+| summarize faults = count() by asset_name
+| top 10 by faults
+| render barchart with (title="Top faulting assets (15m)", ycolumns=faults, xcolumn=asset_name)
+
+// ---------------------------------------------------------------------
+// TILE (table): Live alarm feed - newest 50, with priority + duration.
+// In the tile formatting panel, add conditional colours on event_prio:
+//   VERMELHO=red, AMARELO=amber, VERDE=green  -> instant severity read.
+// ---------------------------------------------------------------------
+system_alarm_event
+| where event_time > ago(15m)
+| extend dur_s = iff(isnull(duration), toreal(datetime_diff('second', now(), start_time)), duration)
+| project event_time, asset_name, subarea, category, event_prio, state,
+          text, duration_s = round(dur_s, 0)
+| order by event_time desc
+| take 50

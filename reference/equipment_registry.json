@@ -1,0 +1,227 @@
+{
+  "airport": "lis",
+  "terminal": "T1",
+  "description": "dim_equipment master: one row per physical asset with the crosswalk that raw BHS data lacks (alarm asset-name <-> bag-event location code). feeds_into models conveyance topology.",
+  "dim_equipment": [
+    {
+      "equipment_id": "LIS-T1-ATR-1",
+      "alarm_asset_name": "ATR 01",
+      "bag_event_location_code": "LOV126",
+      "equipment_type": "atr",
+      "process_step": "ATR",
+      "terminal": "T1",
+      "sorter": null,
+      "line": "L0",
+      "feeds_into": ["LIS-T1-TC-1"]
+    },
+    {
+      "equipment_id": "LIS-T1-TC-1",
+      "alarm_asset_name": "TRACKING CELL 01",
+      "bag_event_location_code": "LOA106",
+      "equipment_type": "tracking_cell",
+      "process_step": "TRACKING_CELL",
+      "terminal": "T1",
+      "sorter": null,
+      "line": "L0",
+      "feeds_into": ["LIS-T1-EBS-1", "LIS-T1-EBS-2"]
+    },
+    {
+      "equipment_id": "LIS-T1-EBS-1",
+      "alarm_asset_name": "EBS 01",
+      "bag_event_location_code": "VS201508UPPER",
+      "equipment_type": "ebs",
+      "process_step": "EBS_IN",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-SCR-1"]
+    },
+    {
+      "equipment_id": "LIS-T1-EBS-2",
+      "alarm_asset_name": "EBS 02",
+      "bag_event_location_code": "VS201510LOWER",
+      "equipment_type": "ebs",
+      "process_step": "EBS_IN",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-SCR-2"]
+    },
+    {
+      "equipment_id": "LIS-T1-SCR-1",
+      "alarm_asset_name": "RTT 09",
+      "bag_event_location_code": "RTT: 09",
+      "equipment_type": "screening",
+      "process_step": "SCREENING",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-S1"]
+    },
+    {
+      "equipment_id": "LIS-T1-SCR-2",
+      "alarm_asset_name": "RTT 11",
+      "bag_event_location_code": "RTT: 11",
+      "equipment_type": "screening",
+      "process_step": "SCREENING",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-S2"]
+    },
+    {
+      "equipment_id": "LIS-T1-S1",
+      "alarm_asset_name": "SORTER 1",
+      "bag_event_location_code": "MU-168 -  Sorter 1",
+      "equipment_type": "sorter",
+      "process_step": "SORT",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-S1-CHUTE1", "LIS-T1-S1-CHUTE2", "LIS-T1-S1-CHUTE3"]
+    },
+    {
+      "equipment_id": "LIS-T1-S2",
+      "alarm_asset_name": "SORTER 2",
+      "bag_event_location_code": "MU-049 -  Sorter 2",
+      "equipment_type": "sorter",
+      "process_step": "SORT",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-S2-CHUTE11", "LIS-T1-S2-CHUTE12", "LIS-T1-S2-CHUTE13"]
+    },
+    {
+      "equipment_id": "LIS-T1-S1-CHUTE1",
+      "alarm_asset_name": "CHUTE 1",
+      "bag_event_location_code": "MU-168",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-MU-168"]
+    },
+    {
+      "equipment_id": "LIS-T1-S1-CHUTE2",
+      "alarm_asset_name": "CHUTE 2",
+      "bag_event_location_code": "MU-170",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-MU-170"]
+    },
+    {
+      "equipment_id": "LIS-T1-S1-CHUTE3",
+      "alarm_asset_name": "CHUTE 3",
+      "bag_event_location_code": "MU-201",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": ["LIS-T1-MU-201"]
+    },
+    {
+      "equipment_id": "LIS-T1-S2-CHUTE11",
+      "alarm_asset_name": "CHUTE 11",
+      "bag_event_location_code": "MU-051",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-MU-051"]
+    },
+    {
+      "equipment_id": "LIS-T1-S2-CHUTE12",
+      "alarm_asset_name": "CHUTE 12",
+      "bag_event_location_code": "MU-053",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-MU-053"]
+    },
+    {
+      "equipment_id": "LIS-T1-S2-CHUTE13",
+      "alarm_asset_name": "CHUTE 13",
+      "bag_event_location_code": "MU-049",
+      "equipment_type": "chute",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": ["LIS-T1-MU-049"]
+    },
+    {
+      "equipment_id": "LIS-T1-MU-168",
+      "alarm_asset_name": "MU 168",
+      "bag_event_location_code": "MU-168",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": []
+    },
+    {
+      "equipment_id": "LIS-T1-MU-170",
+      "alarm_asset_name": "MU 170",
+      "bag_event_location_code": "MU-170",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": []
+    },
+    {
+      "equipment_id": "LIS-T1-MU-201",
+      "alarm_asset_name": "MU 201",
+      "bag_event_location_code": "MU-201",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 1",
+      "line": "L1",
+      "feeds_into": []
+    },
+    {
+      "equipment_id": "LIS-T1-MU-049",
+      "alarm_asset_name": "MU 049",
+      "bag_event_location_code": "MU-049",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": []
+    },
+    {
+      "equipment_id": "LIS-T1-MU-051",
+      "alarm_asset_name": "MU 051",
+      "bag_event_location_code": "MU-051",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": []
+    },
+    {
+      "equipment_id": "LIS-T1-MU-053",
+      "alarm_asset_name": "MU 053",
+      "bag_event_location_code": "MU-053",
+      "equipment_type": "makeup_unit",
+      "process_step": "MUP_DISCHARGE",
+      "terminal": "T1",
+      "sorter": "Sorter 2",
+      "line": "L2",
+      "feeds_into": []
+    }
+  ]
+}

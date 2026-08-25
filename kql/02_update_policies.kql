@@ -1,0 +1,135 @@
+// =====================================================================
+// 02_update_policies.kql  -  fan bhs_raw -> typed silver tables by family
+// Each policy parses the vendor `body` shape into strongly-typed columns.
+// Policies are transactional; source is the single Eventstream landing table.
+// =====================================================================
+
+// ---- bag-event -------------------------------------------------------
+.create-or-alter function ExpandBagEvent() {
+    bhs_raw
+    | where family == "bag-event"
+    | extend b = body
+    | project
+        event_time          = todatetime(b["event-time"]),
+        bag_id              = tostring(b["bag-id"]),
+        tag                 = tostring(b["tag"]),
+        global_id           = tostring(b["global-id"]),
+        tracking_point_type = tostring(b["tracking-point-type"]),
+        location            = tostring(b["location"]),
+        event_type          = tostring(b["event-type"]),
+        direction           = tostring(b["direction"]),
+        source              = tostring(b["source"]),
+        state               = tostring(b["state"]),
+        screening_level     = toint(b["screening-level"]),
+        cleared             = tobool(b["cleared"]),
+        carrier             = tostring(b["outbound-segment"]["identifier"]["carrier"]),
+        flight_number       = tostring(b["outbound-segment"]["identifier"]["flight-number"]),
+        segment_state       = tostring(b["outbound-segment"]["state"]),
+        class_of_travel     = tostring(b["outbound-segment"]["class-of-travel"]),
+        is_rush_bag         = tobool(b["is-rush-bag"]),
+        es_docid            = tostring(_es_docid)
+}
+.alter table bag_event policy update
+```
+[{"IsEnabled": true, "Source": "bhs_raw", "Query": "ExpandBagEvent()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+// ---- system-alarm-event ---------------------------------------------
+.create-or-alter function ExpandSystemAlarmEvent() {
+    bhs_raw
+    | where family == "system-alarm-event"
+    | extend b = body
+    | project
+        event_time   = todatetime(b["event-time"]),
+        source_id    = tostring(b["sourceId"]),
+        event_key    = tostring(b["event-key"]),
+        asset_name   = tostring(b["asset-name"]),
+        asset_type   = tostring(b["asset-type"]),
+        airport      = tostring(b["airport"]),
+        terminal     = tostring(b["terminal"]),
+        area         = tostring(b["area"]),
+        subarea      = tostring(b["subarea"]),
+        category     = tostring(b["category"]),
+        event_prio   = tostring(b["event-prio"]),
+        start_time   = todatetime(b["start"]),
+        end_time     = todatetime(b["end"]),
+        duration     = toreal(b["duration"]),
+        state        = tostring(b["state"]),
+        text         = tostring(b["text"]),
+        sla_relevant = tobool(b["project-properties"]["slaRelevant"]),
+        es_docid     = tostring(_es_docid)
+}
+.alter table system_alarm_event policy update
+```
+[{"IsEnabled": true, "Source": "bhs_raw", "Query": "ExpandSystemAlarmEvent()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+// ---- flight-leg ------------------------------------------------------
+.create-or-alter function ExpandFlightLeg() {
+    bhs_raw
+    | where family == "flight-leg"
+    | extend b = body
+    | project
+        event_time      = todatetime(event_time),
+        flight_id       = tostring(b["flight-id"]),
+        carrier         = tostring(b["identifier"]["carrier"]),
+        flight_number   = tostring(b["identifier"]["flight-number"]),
+        destination     = tostring(b["destination"]),
+        std             = todatetime(b["std"]),
+        make_up_id      = tostring(b["make-up-id"]),
+        sorter          = tostring(b["sorter"]),
+        class_of_travel = tostring(b["class-of-travel"]),
+        state           = tostring(b["state"]),
+        es_docid        = tostring(_es_docid)
+}
+.alter table flight_leg policy update
+```
+[{"IsEnabled": true, "Source": "bhs_raw", "Query": "ExpandFlightLeg()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+// ---- bag-tag ---------------------------------------------------------
+.create-or-alter function ExpandBagTag() {
+    bhs_raw
+    | where family == "bag-tag"
+    | extend b = body
+    | project
+        event_time    = todatetime(event_time),
+        bag_id        = tostring(b["bag-id"]),
+        tag           = tostring(b["tag"]),
+        global_id     = tostring(b["global-id"]),
+        flight_id     = tostring(b["flight-id"]),
+        carrier       = tostring(b["identifier"]["carrier"]),
+        flight_number = tostring(b["identifier"]["flight-number"]),
+        is_rush_bag   = tobool(b["is-rush-bag"]),
+        is_transfer   = tobool(b["is-transfer"]),
+        es_docid      = tostring(_es_docid)
+}
+.alter table bag_tag policy update
+```
+[{"IsEnabled": true, "Source": "bhs_raw", "Query": "ExpandBagTag()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+// ---- report-flight.fblb ---------------------------------------------
+.create-or-alter function ExpandReportFlightFblb() {
+    bhs_raw
+    | where family == "report-flight.fblb"
+    | extend b = body
+    | project
+        event_time         = todatetime(event_time),
+        flight_id          = tostring(b["flight-id"]),
+        carrier            = tostring(b["identifier"]["carrier"]),
+        flight_number      = tostring(b["identifier"]["flight-number"]),
+        make_up_id         = tostring(b["make-up-id"]),
+        sorter             = tostring(b["sorter"]),
+        read_rate          = toreal(b["read-rate"]),
+        total_bags_planned = toint(b["total-bags-planned"]),
+        total_bags_read    = toint(b["total-bags-read"]),
+        total_bags_missing = toint(b["total-bags-missing"]),
+        first_bag          = todatetime(b["first-bag"]),
+        last_bag           = todatetime(b["last-bag"]),
+        es_docid           = tostring(_es_docid)
+}
+.alter table report_flight_fblb policy update
+```
+[{"IsEnabled": true, "Source": "bhs_raw", "Query": "ExpandReportFlightFblb()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```

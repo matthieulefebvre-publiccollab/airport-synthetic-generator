@@ -1,0 +1,118 @@
+{
+  "airport": "lis",
+  "terminal": "T1",
+  "bank_start": "2026-07-13T09:00:00Z",
+  "description": "A single departure bank. Each flight is assigned a make-up unit (make_up_id) whose feeding sorter determines Chute-13 fault exposure. Sorter 2 make-ups (MU-049/051/053) are degraded during the incident; MU-049 is fed directly by faulted CHUTE 13.",
+  "flights": [
+    {
+      "flight_id": "TP0011-20260713",
+      "carrier": "TP",
+      "flight_number": "0011",
+      "destination": "LIS",
+      "std": "2026-07-13T10:05:00Z",
+      "make_up_id": "LIS-T1-MU-049",
+      "sorter": "Sorter 2",
+      "class_of_travel": "Y",
+      "planned_bags": 46
+    },
+    {
+      "flight_id": "TP1949-20260713",
+      "carrier": "TP",
+      "flight_number": "1949",
+      "destination": "ORY",
+      "std": "2026-07-13T10:20:00Z",
+      "make_up_id": "LIS-T1-MU-051",
+      "sorter": "Sorter 2",
+      "class_of_travel": "Y",
+      "planned_bags": 38
+    },
+    {
+      "flight_id": "LH1179-20260713",
+      "carrier": "LH",
+      "flight_number": "1179",
+      "destination": "FRA",
+      "std": "2026-07-13T10:35:00Z",
+      "make_up_id": "LIS-T1-MU-053",
+      "sorter": "Sorter 2",
+      "class_of_travel": "C",
+      "planned_bags": 52
+    },
+    {
+      "flight_id": "BA0503-20260713",
+      "carrier": "BA",
+      "flight_number": "0503",
+      "destination": "LHR",
+      "std": "2026-07-13T10:50:00Z",
+      "make_up_id": "LIS-T1-MU-168",
+      "sorter": "Sorter 1",
+      "class_of_travel": "Y",
+      "planned_bags": 41
+    },
+    {
+      "flight_id": "AF1025-20260713",
+      "carrier": "AF",
+      "flight_number": "1025",
+      "destination": "CDG",
+      "std": "2026-07-13T11:05:00Z",
+      "make_up_id": "LIS-T1-MU-170",
+      "sorter": "Sorter 1",
+      "class_of_travel": "Y",
+      "planned_bags": 44
+    },
+    {
+      "flight_id": "IB3105-20260713",
+      "carrier": "IB",
+      "flight_number": "3105",
+      "destination": "MAD",
+      "std": "2026-07-13T11:20:00Z",
+      "make_up_id": "LIS-T1-MU-201",
+      "sorter": "Sorter 1",
+      "class_of_travel": "Y",
+      "planned_bags": 33
+    },
+    {
+      "flight_id": "TP0207-20260713",
+      "carrier": "TP",
+      "flight_number": "0207",
+      "destination": "GRU",
+      "std": "2026-07-13T11:40:00Z",
+      "make_up_id": "LIS-T1-MU-049",
+      "sorter": "Sorter 2",
+      "class_of_travel": "C",
+      "planned_bags": 58
+    },
+    {
+      "flight_id": "UX1094-20260713",
+      "carrier": "UX",
+      "flight_number": "1094",
+      "destination": "MAD",
+      "std": "2026-07-13T11:55:00Z",
+      "make_up_id": "LIS-T1-MU-051",
+      "sorter": "Sorter 2",
+      "class_of_travel": "Y",
+      "planned_bags": 29
+    },
+    {
+      "flight_id": "LX2071-20260713",
+      "carrier": "LX",
+      "flight_number": "2071",
+      "destination": "GVA",
+      "std": "2026-07-13T12:10:00Z",
+      "make_up_id": "LIS-T1-MU-201",
+      "sorter": "Sorter 1",
+      "class_of_travel": "Y",
+      "planned_bags": 37
+    },
+    {
+      "flight_id": "TP0455-20260713",
+      "carrier": "TP",
+      "flight_number": "0455",
+      "destination": "OPO",
+      "std": "2026-07-13T12:25:00Z",
+      "make_up_id": "LIS-T1-MU-053",
+      "sorter": "Sorter 2",
+      "class_of_travel": "Y",
+      "planned_bags": 42
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+// =====================================================================
+// 01_tables.kql  -  Eventhouse landing + typed silver tables
+// Target: Microsoft Fabric Eventhouse (KQL database)
+// The Eventstream lands every enveloped record into ONE raw table; update
+// policies (see 02) fan records out to typed tables by `family`.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// Raw landing table. Eventstream custom endpoint writes the full envelope
+// JSON here. `family` is the routing header, `body` the vendor record.
+// ---------------------------------------------------------------------
+// NOTE: KQL column names may not contain '@' (it is not a legal identifier
+// character, and quoting like ['@created'] does not make it valid). The
+// envelope's @-prefixed audit keys are landed into '_'-prefixed columns; the
+// ingestion mapping's JSON `path` still reads the original @-prefixed keys.
+.create-merge table bhs_raw (
+    family:      string,
+    event_time:  datetime,
+    _created:    datetime,
+    _updated:    datetime,
+    _es_index:   string,
+    _es_docid:   string,
+    meta:        dynamic,
+    body:        dynamic
+)
+
+// JSON ingestion mapping for the Eventstream/Kafka producer payload.
+// `column` = destination KQL column (valid name); `path` = source JSON key.
+.create-or-alter table bhs_raw ingestion json mapping "bhs_raw_map"
+```
+[
+  {"column":"family",     "path":"$.family"},
+  {"column":"event_time", "path":"$.event_time"},
+  {"column":"_created",   "path":"$['@created']"},
+  {"column":"_updated",   "path":"$['@updated']"},
+  {"column":"_es_index",  "path":"$['@es-index']"},
+  {"column":"_es_docid",  "path":"$['@es-docid']"},
+  {"column":"meta",       "path":"$.meta"},
+  {"column":"body",       "path":"$.body"}
+]
+```
+
+// ---------------------------------------------------------------------
+// Typed silver tables (populated by update policies in 02).
+// ---------------------------------------------------------------------
+.create-merge table bag_event (
+    event_time:          datetime,
+    bag_id:              string,
+    tag:                 string,
+    global_id:           string,
+    tracking_point_type: string,
+    location:            string,
+    event_type:          string,
+    direction:           string,
+    source:              string,
+    state:               string,
+    screening_level:     int,
+    cleared:             bool,
+    carrier:             string,
+    flight_number:       string,
+    segment_state:       string,
+    class_of_travel:     string,
+    is_rush_bag:         bool,
+    es_docid:            string
+)
+
+.create-merge table system_alarm_event (
+    event_time:  datetime,
+    source_id:   string,
+    event_key:   string,
+    asset_name:  string,
+    asset_type:  string,
+    airport:     string,
+    terminal:    string,
+    area:        string,
+    subarea:     string,
+    category:    string,
+    event_prio:  string,
+    start_time:  datetime,
+    end_time:    datetime,
+    duration:    real,
+    state:       string,
+    text:        string,
+    sla_relevant: bool,
+    es_docid:    string
+)
+
+.create-merge table flight_leg (
+    event_time:      datetime,
+    flight_id:       string,
+    carrier:         string,
+    flight_number:   string,
+    destination:     string,
+    std:             datetime,
+    make_up_id:      string,
+    sorter:          string,
+    class_of_travel: string,
+    state:           string,
+    es_docid:        string
+)
+
+.create-merge table bag_tag (
+    event_time:    datetime,
+    bag_id:        string,
+    tag:           string,
+    global_id:     string,
+    flight_id:     string,
+    carrier:       string,
+    flight_number: string,
+    is_rush_bag:   bool,
+    is_transfer:   bool,
+    es_docid:      string
+)
+
+.create-merge table report_flight_fblb (
+    event_time:          datetime,
+    flight_id:           string,
+    carrier:             string,
+    flight_number:       string,
+    make_up_id:          string,
+    sorter:              string,
+    read_rate:           real,
+    total_bags_planned:  int,
+    total_bags_read:     int,
+    total_bags_missing:  int,
+    first_bag:           datetime,
+    last_bag:            datetime,
+    es_docid:            string
+)
+
+// ---------------------------------------------------------------------
+// dim_equipment  -  the synthesized crosswalk master.
+// Load once from reference/equipment_registry.json (dim_equipment array),
+// e.g. via `.ingest inline` or a one-shot get/ingest from a blob.
+// ---------------------------------------------------------------------
+.create-merge table dim_equipment (
+    equipment_id:            string,
+    alarm_asset_name:        string,
+    bag_event_location_code: string,
+    equipment_type:          string,
+    process_step:            string,
+    terminal:                string,
+    sorter:                  string,
+    line:                    string,
+    feeds_into:              dynamic
+)

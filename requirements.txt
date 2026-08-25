@@ -1,0 +1,8 @@
+# Kafka client for the Eventstream custom endpoint.
+# The simulator falls back to a stdout dry-run if this is not installed
+# or BHS_DRY_RUN=true (the default), so it is only needed for live producing.
+kafka-python>=2.0.2
+
+# MQTT client for the Solace PubSub+ path (solace_publish.py / solace_bridge.py).
+# Pinned <2.0 so the callback signatures used in the scripts stay stable.
+paho-mqtt>=1.6,<2.0

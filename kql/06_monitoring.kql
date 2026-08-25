@@ -1,0 +1,270 @@
+// =====================================================================
+// 06_monitoring.kql  -  Eventhouse / KQL database monitoring cookbook
+// Target: Microsoft Fabric Eventhouse (KQL database)
+//
+// Everything worth watching for a real-time BHS feed, grouped by theme:
+//   A. Freshness & ingestion lag   (is data still arriving, and how old?)
+//   B. Throughput & volume trends   (is the rate healthy / dropping?)
+//   C. Gap & stall detection        (silent windows between bursts)
+//   D. Per-stream / per-table health (which family stopped?)
+//   E. Data-quality checks          (nulls, dupes, schema drift, routing)
+//   F. Platform ops (.show)         (ingestion failures, latency, MVs,
+//                                     update policies, extents, cache, retention)
+//   G. Cost / capacity signals      (table footprint, hot-cache span)
+//
+// Each block is runnable on its own. Read-only except where noted.
+// Thresholds (120s stale, etc.) mirror the ops-agent guardrails.
+// =====================================================================
+
+
+// =====================================================================
+// A. FRESHNESS & INGESTION LAG
+// =====================================================================
+
+// A1. Event-time freshness (cheapest "is it live?" check).
+//     Measures the newest business timestamp, not when Kusto stored it.
+bhs_raw
+| summarize last_event = max(event_time)
+| extend seconds_behind = datetime_diff('second', now(), last_event)
+| extend status = case(seconds_behind >  300, "DOWN",
+                       seconds_behind >  120, "STALE",
+                                              "LIVE")
+
+// A2. TRUE ingestion lag using ingestion_time() (the honest freshness signal).
+//     ingest_lag_s  high -> nothing is landing (producer/Eventstream down).
+//     pipeline_lag_s high -> data lands but is old (replay/backlog).
+bhs_raw
+| extend ingested = ingestion_time()
+| summarize last_ingest = max(ingested), last_event = max(event_time)
+| extend ingest_lag_s   = datetime_diff('second', now(), last_ingest)
+| extend pipeline_lag_s = datetime_diff('second', last_ingest, last_event)
+| extend status = iff(ingest_lag_s > 120, "STALE", "LIVE")
+
+// A3. Ingestion-lag distribution over the last 30m (how consistently fresh?).
+bhs_raw
+| where ingestion_time() > ago(30m)
+| extend lag_s = datetime_diff('second', ingestion_time(), event_time)
+| summarize p50 = percentile(lag_s, 50),
+            p90 = percentile(lag_s, 90),
+            p99 = percentile(lag_s, 99),
+            max_lag = max(lag_s),
+            rows = count()
+
+
+// =====================================================================
+// B. THROUGHPUT & VOLUME TRENDS
+// =====================================================================
+
+// B1. Records ingested per 30s (by wall-clock arrival). Falling tail = warning.
+bhs_raw
+| where ingestion_time() > ago(15m)
+| summarize records = count() by bin(ingestion_time(), 30s)
+| order by bin_ingestion_time asc
+| render timechart
+
+// B2. Rolling records/sec right now (single-number KPI).
+bhs_raw
+| where ingestion_time() > ago(1m)
+| summarize records = count()
+| extend records_per_sec = round(records / 60.0, 1)
+
+// B3. Volume by family per 1m (which stream dominates / dropped).
+bhs_raw
+| where ingestion_time() > ago(30m)
+| summarize records = count() by family, bin(ingestion_time(), 1m)
+| render columnchart with (kind = stacked)
+
+// B4. Today vs. same window yesterday (anomaly sanity-check).
+let win = 1h;
+union
+    (bhs_raw | where ingestion_time() between (ago(win) .. now())          | summarize now_count   = count()),
+    (bhs_raw | where ingestion_time() between (ago(1d + win) .. ago(1d))   | summarize prior_count = count())
+| summarize now_count = max(now_count), prior_count = max(prior_count)
+| extend pct_change = round(100.0 * (now_count - prior_count) / iff(prior_count == 0, int(1), prior_count), 1)
+
+
+// =====================================================================
+// C. GAP & STALL DETECTION
+// =====================================================================
+
+// C1. Any 30s window in the last 30m with a >60s silence before it.
+bhs_raw
+| where ingestion_time() > ago(30m)
+| summarize by bin(ingestion_time(), 30s)
+| order by bin_ingestion_time asc
+| extend gap_s = datetime_diff('second', bin_ingestion_time, prev(bin_ingestion_time))
+| where gap_s > 60
+
+// C2. Longest silence in the window (single number for a health card).
+bhs_raw
+| where ingestion_time() > ago(1h)
+| summarize by bin(ingestion_time(), 10s)
+| order by bin_ingestion_time asc
+| extend gap_s = datetime_diff('second', bin_ingestion_time, prev(bin_ingestion_time))
+| summarize longest_gap_s = max(gap_s)
+
+
+// =====================================================================
+// D. PER-STREAM / PER-TABLE HEALTH
+// =====================================================================
+
+// D1. Freshness per family straight from the raw feed (which stream stalled?).
+bhs_raw
+| summarize last = max(ingestion_time()), rows_30m = countif(ingestion_time() > ago(30m)) by family
+| extend behind_s = datetime_diff('second', now(), last)
+| extend status = iff(behind_s > 120, "STALE", "LIVE")
+| order by behind_s desc
+
+// D2. Freshness across every typed silver table + raw in one view.
+//     Add/remove tables to match your schema.
+union withsource = source_table
+    (bag_event         | project t = event_time),
+    (system_alarm_event| project t = event_time),
+    (flight_leg        | project t = std),
+    (bag_tag           | project t = ingestion_time()),
+    (report_flight_fblb| project t = ingestion_time()),
+    (bhs_raw           | project t = event_time)
+| summarize last = max(t) by source_table
+| extend behind_s = datetime_diff('second', now(), last)
+| order by behind_s desc
+
+
+// =====================================================================
+// E. DATA-QUALITY CHECKS
+// =====================================================================
+
+// E1. Envelopes that failed to route (family not matched by any update policy).
+bhs_raw
+| where ingestion_time() > ago(1h)
+| summarize records = count() by family
+| order by records desc
+// Compare this list against your expected families; unexpected rows = routing gap.
+
+// E2. Null / empty key fields on the busiest silver table.
+bag_event
+| where event_time > ago(1h)
+| summarize total = count(),
+            null_bag_id   = countif(isempty(bag_id)),
+            null_location = countif(isempty(location)),
+            null_tp       = countif(isempty(tracking_point_type))
+| extend bad_pct = round(100.0 * (null_bag_id + null_location + null_tp) / (3 * total), 2)
+
+// E3. Duplicate raw docs (same @es-docid ingested more than once).
+bhs_raw
+| where ingestion_time() > ago(1h)
+| summarize hits = count() by _es_docid
+| where hits > 1
+| summarize duplicate_docids = count(), extra_rows = sum(hits - 1)
+
+// E4. Future-dated events (clock skew / anchor issues).
+bhs_raw
+| where event_time > now() + 2m
+| summarize future_rows = count(), max_ahead_s = max(datetime_diff('second', event_time, now()))
+
+
+// =====================================================================
+// F. PLATFORM OPS  (.show management commands)
+// =====================================================================
+
+// F1. Failed ingestion operations in the last 4h (auth, mapping, schema errors).
+.show ingestion failures
+| where FailedOn > ago(4h)
+| project FailedOn, Table, ErrorCode, Details, OriginatesFromUpdatePolicy
+| order by FailedOn desc
+
+// F2. End-to-end ingestion latency per table (queued -> discovered -> committed).
+//     High values here explain a stale dashboard even when the producer is fine.
+.show commands-and-queries
+| where StartedOn > ago(1h)
+| where CommandType == "DataIngestPull" or CommandType == "TableAppend"
+| summarize avg_duration = avg(Duration), max_duration = max(Duration), ops = count() by CommandType
+
+// F3. Ingestion batching health (are batches sealing on size/time/count?).
+.show table bhs_raw ingestion batching policy
+
+// F4. Update-policy failures specifically (typed-table fan-out breaking).
+.show ingestion failures
+| where FailedOn > ago(4h)
+| where OriginatesFromUpdatePolicy == true
+| project FailedOn, Table, ErrorCode, Details
+| order by FailedOn desc
+
+// F5. Materialized-view health (age = how far behind the view is; must stay low).
+.show materialized-views
+| project Name, IsHealthy, IsEnabled, MaterializedTo, LastRun, LastRunResult, EffectiveDateTime
+
+// F6. Per-MV lag in seconds (turn MaterializedTo into an SLA number).
+.show materialized-views
+| extend lag_s = datetime_diff('second', now(), MaterializedTo)
+| project Name, IsHealthy, lag_s, LastRunResult
+| order by lag_s desc
+
+// F7. Recent slow / failed queries (dashboard tiles timing out).
+.show queries
+| where StartedOn > ago(1h)
+| where State != "Completed" or Duration > 10s
+| project StartedOn, State, Duration, User, Text = substring(Text, 0, 120)
+| order by Duration desc
+
+
+// =====================================================================
+// G. COST / CAPACITY SIGNALS
+// =====================================================================
+
+// G1. Row counts + hot/total footprint per table (what is driving storage).
+.show tables details
+| project TableName, RowCount = todynamic(Statistics).NumberOfRows,
+          TotalExtentSize = todynamic(Statistics).TotalExtentSize,
+          HotExtentSize   = todynamic(Statistics).HotExtentSize
+| order by tolong(TotalExtentSize) desc
+
+// G2. Extent (shard) counts per table - fragmentation / merge pressure.
+.show table bhs_raw extents
+| summarize extents = count(), rows = sum(RowCount), size = sum(ExtentSize)
+
+// G3. Effective retention & caching policies (data lifecycle at a glance).
+.show table bhs_raw policy retention
+.show table bhs_raw policy caching
+
+// G4. Oldest + newest event retained (actual data span vs. retention intent).
+bhs_raw
+| summarize oldest = min(event_time), newest = max(event_time)
+| extend span_days = round(datetime_diff('second', newest, oldest) / 86400.0, 2)
+
+
+// =====================================================================
+// H. OPTIONAL: wrap the key signals as a reusable health function
+// (run once; then `FeedHealth()` from a dashboard tile or the ops agent).
+// =====================================================================
+.create-or-alter function with (docstring="One-row feed health snapshot", folder="ops")
+FeedHealth() {
+    let last_ingest = toscalar(bhs_raw | summarize max(ingestion_time()));
+    let last_event  = toscalar(bhs_raw | summarize max(event_time));
+    let rps         = toscalar(bhs_raw | where ingestion_time() > ago(1m) | count) / 60.0;
+    print
+        timestamp      = now(),
+        object_id      = "bhs_raw",
+        ingest_lag_s   = datetime_diff('second', now(), last_ingest),
+        pipeline_lag_s = datetime_diff('second', last_ingest, last_event),
+        records_per_sec= round(rps, 1),
+        status         = iff(datetime_diff('second', now(), last_ingest) > 120, "STALE", "LIVE")
+}
+
+
+// =====================================================================
+// I. LOCAL TIME (US West Coast / Pacific Time)
+// KQL datetime is ALWAYS UTC in storage. Convert to local ONLY for
+// display (final project/extend) - never filter on the local value.
+// Uses the tz NAME "America/Los_Angeles" so DST (PST<->PDT) is handled
+// automatically; do NOT hardcode a -8/-7 offset.
+// =====================================================================
+.create-or-alter function with (docstring="UTC -> US West Coast (Pacific) local time; DST-aware", folder="ops")
+ToLocalPT(t:datetime) {
+    datetime_utc_to_local(t, "America/Los_Angeles")
+}
+
+// Example: show both UTC and Pacific local. Filter stays on UTC event_time.
+// bag_event
+// | where event_time > ago(1h)
+// | extend event_time_pt = ToLocalPT(event_time)
+// | project event_time_utc = event_time, event_time_pt, bag_id, location

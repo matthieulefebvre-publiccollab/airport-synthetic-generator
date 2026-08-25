@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><ns5:MessageCollection xmlns:ns5="http://www.faa.aero/nas/3.0" xmlns:ns2="http://www.fixm.aero/base/3.0" xmlns:ns3="http://www.fixm.aero/flight/3.0" xmlns:ns4="http://www.fixm.aero/foundation/3.0">
+    <message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns5:FlightMessageType">
+        <flight xsi:type="ns5:NasFlightType" flightType="SCHEDULED" centre="ZOA" source="AH" system="SLC" timestamp="2026-07-15T07:45:31.824Z">
+            <agreed>
+                <route xsi:type="ns5:NasRouteType" nasRouteText="KLAX./.VTU141013..MCKEY..LIBBO..BRINY..BOARS..AMAKR..REDWD..TRYSH..4100N/13000W..4200N/14000W..4200N/15000W..4200N/16000W..4300N/17000W..4200N/18000E..4100N/17000E..3800N/16000E..3300N/15000E..2500N/14000E..KEITH..1900N/13000E..OMDOB..JOM.M767.TOMAN..WSSS/2325" initialFlightRules="IFR">
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT0H25M0S">
+                        <location>
+                            <region airspaceType="FIR">KZOA</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT1H15M0S">
+                        <location>
+                            <region airspaceType="FIR">KZAK</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT1H33M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>41.0 -130.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT2H30M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>42.0 -140.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT3H25M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>42.0 -150.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT4H21M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>42.0 -160.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT5H17M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>43.0 -170.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT6H12M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>42.0 180.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT7H10M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>41.0 170.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT7H40M0S">
+                        <location>
+                            <region airspaceType="FIR">RJJJ</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT8H12M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>38.0 160.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT9H23M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>33.0 150.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT10H45M0S">
+                        <location>
+                            <point xsi:type="ns2:LocationPointType">
+<location srsName="urn:ogc:def:crs:EPSG::4326">
+    <pos>25.0 140.0</pos>
+</location>
+                            </point>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT11H28M0S">
+                        <location>
+                            <region airspaceType="FIR">KZAK</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT12H5M0S">
+                        <location>
+                            <region airspaceType="FIR">RPHI</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT14H8M0S">
+                        <location>
+                            <region airspaceType="FIR">WSJC</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT15H9M0S">
+                        <location>
+                            <region airspaceType="FIR">WIIF</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT15H50M0S">
+                        <location>
+                            <region airspaceType="FIR">WSJC</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT15H51M0S">
+                        <location>
+                            <region airspaceType="FIR">WMFC</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT15H58M0S">
+                        <location>
+                            <region airspaceType="FIR">WSJC</region>
+                        </location>
+                    </estimatedElapsedTime>
+                </route>
+            </agreed>
+            <aircraftDescription xsi:type="ns5:NasAircraftType" equipmentQualifier="L" tfmsSpecialAircraftQualifier="HEAVY_JET" aircraftAddress="76CD41" aircraftPerformance="C" aircraftQuantity="1" registration="9VSJA" wakeTurbulence="H">
+                <aircraftType>
+                    <icaoModelIdentifier>A359</icaoModelIdentifier>
+                </aircraftType>
+                <capabilities standardCapabilities="STANDARD">
+                    <communication otherDataLinkCapabilities="1FANS" selectiveCallingCode="KQMR">
+                        <communicationCode>E1 E2 E3 H M1 P2 Y</communicationCode>
+                        <dataLinkCode>J1 J2 J3 J5</dataLinkCode>
+                    </communication>
+                    <navigation otherNavigationCapabilities="RNP2">
+                        <navigationCode>D G I W X</navigationCode>
+                        <performanceBasedCode>A1 B1 C1 D1 L1 O1 S2</performanceBasedCode>
+                    </navigation>
+                    <surveillance otherSurveillanceCapabilities="RSP180 CANMANDATE">
+                        <surveillanceCode>L B1 D1</surveillanceCode>
+                    </surveillance>
+                </capabilities>
+                <accuracy>
+                    <cmsFieldType phase="ARRIVAL" type="RNP" uom="NAUTICAL_MILES">1.0</cmsFieldType>
+                    <cmsFieldType phase="ENROUTE" type="RNP" uom="NAUTICAL_MILES">2.0</cmsFieldType>
+                    <cmsFieldType phase="DEPARTURE" type="RNP" uom="NAUTICAL_MILES">1.0</cmsFieldType>
+                </accuracy>
+            </aircraftDescription>
+            <arrival xsi:type="ns5:NasArrivalType" arrivalPoint="WSSS">
+                <arrivalAerodromeAlternate xsi:type="ns2:IcaoAerodromeReferenceType" code="WSAP"/>
+                <runwayPositionAndTime>
+                    <runwayTime>
+                        <estimated time="2026-07-15T23:25:00Z"/>
+                    </runwayTime>
+                </runwayPositionAndTime>
+            </arrival>
+            <departure xsi:type="ns5:NasDepartureType" departurePoint="KLAX">
+                <runwayPositionAndTime>
+                    <runwayTime>
+                        <actual time="2026-07-15T07:25:00Z"/>
+                    </runwayTime>
+                </runwayPositionAndTime>
+            </departure>
+            <enRoute xsi:type="ns5:NasEnRouteType">
+                <alternateAerodrome xsi:type="ns2:IcaoAerodromeReferenceType" code="KSEA"/>
+                <alternateAerodrome xsi:type="ns2:IcaoAerodromeReferenceType" code="PANC"/>
+                <alternateAerodrome xsi:type="ns2:IcaoAerodromeReferenceType" code="PMDY"/>
+                <alternateAerodrome xsi:type="ns2:IcaoAerodromeReferenceType" code="RJCC"/>
+                <alternateAerodrome xsi:type="ns2:IcaoAerodromeReferenceType" code="PGUM"/>
+                <beaconCodeAssignment>
+                    <currentBeaconCode>7203</currentBeaconCode>
+                </beaconCodeAssignment>
+            </enRoute>
+            <flightIdentification xsi:type="ns5:NasFlightIdentificationType" computerId="220" siteSpecificPlanId="35" aircraftIdentification="SIA37"/>
+            <flightStatus xsi:type="ns5:NasFlightStatusType" fdpsFlightStatus="ACTIVE"/>
+            <gufi codeSpace="urn:uuid">e5f2ca10-9223-4e5b-898f-16527e6b3d3c</gufi>
+            <operator>
+                <operatingOrganization>
+                    <organization name="SIA"/>
+                </operatingOrganization>
+            </operator>
+            <routeToRevisedDestination>
+                <route xsi:type="ns5:NasRouteType" routeText="TENON M085F370 M754 BRU DCT WBSB"/>
+            </routeToRevisedDestination>
+            <supplementalData xsi:type="ns5:NasSupplementalDataType">
+                <additionalFlightInformation>
+                    <nameValue name="MSG_SEQ_NO" value="13648033"/>
+                    <nameValue name="FDPS_GUFI" value="us.fdps.2026-07-15T03:00:01Z.000/11/4UU"/>
+                    <nameValue name="FLIGHT_PLAN_SEQ_NO" value="6"/>
+                    <nameValue name="SOURCE_TIME_AND_SEQ" value="0745316617"/>
+                    <nameValue name="SOURCE_TIME" value="07_45_31"/>
+                    <nameValue name="FLIGHT_PLAN_REV_NO" value="03"/>
+                </additionalFlightInformation>
+            </supplementalData>
+            <assignedAltitude>
+                <simple uom="FEET">34000.0</simple>
+            </assignedAltitude>
+            <coordination coordinationTime="2026-07-15T07:49:00Z" coordinationTimeHandling="E">
+                <coordinationFix xsi:type="ns2:RelativePointType" fix="AVE">
+                    <distance uom="NAUTICAL_MILES">53.0</distance>
+                    <radial uom="DEGREES">242.0</radial>
+                </coordinationFix>
+            </coordination>
+            <flightPlan flightPlanRemarks="|ACASII EQUIPPED TCAS" identifier="KL108014UU"/>
+            <requestedAirspeed>
+                <nasAirspeed uom="KNOTS">501.0</nasAirspeed>
+            </requestedAirspeed>
+        </flight>
+    </message>
+</ns5:MessageCollection>

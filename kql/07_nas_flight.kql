@@ -1,0 +1,201 @@
+// =====================================================================
+// 07_nas_flight.kql  -  Eventhouse landing + typed silver tables for the
+//                       NAS/FIXM flight-message feed (nas/flights/... on Solace)
+// Target: Microsoft Fabric Eventhouse (KQL database)
+//
+// Unlike the BHS feed (JSON envelopes -> bhs_raw), the NAS feed carries RAW
+// FAA NAS / FIXM 3.0 FlightMessageType *XML* on the wire. So the landing table
+// holds the XML string and an update policy PARSES it into a typed table.
+//
+//   nas publisher -> Solace (nas/flights/...) -> [bridge] -> Eventstream -> nas_raw
+//        update policy ExpandNasFlight()        -> nas_flight        (one row / message)
+//        update policy ExpandNasWaypoint()      -> nas_flight_waypoint (route points)
+//
+// Parsing note: Kusto's parse_xml() rewrites namespace-prefixed element keys
+// (e.g. "ns5:flight") and is brittle for this document, so we use anchored
+// extract()/extract_all() regexes that match the generator's exact XML shape.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// Raw landing table. A bridge forwards each Solace message as a small JSON
+// envelope:  {"topic":"nas/flights/ZLA/SIA37","payload":"<?xml ...>","enqueued_time":"..."}
+// The whole FIXM document lands verbatim in `raw_xml`.
+// ---------------------------------------------------------------------
+.create-merge table nas_raw (
+    topic:         string,
+    enqueued_time: datetime,
+    raw_xml:       string
+)
+
+// JSON ingestion mapping for the bridge envelope above. Don't use this it's for JSON only
+//.create-or-alter table nas_raw ingestion json mapping "nas_raw_map"
+//```
+//[
+//  {"column":"topic",         "path":"$.topic"},
+//  {"column":"enqueued_time", "path":"$.enqueued_time"},
+//  {"column":"raw_xml",       "path":"$.payload"}
+//]
+//```
+
+//  Eventstream DIRECT INGESTION - raw XML pass-through, no bridge:
+// The NAS publisher now emits each FlightMessageType document as a SINGLE LINE
+// of XML (see nas.generator.compact_xml), so line-based ingestion lands exactly
+// one full document per row. Point the Eventstream Eventhouse destination
+// (Direct ingestion) at:
+//     Table = nas_raw | Data format = TXT | Mapping = nas_raw_txt
+// The whole event payload lands in raw_xml; topic/enqueued_time stay null (the
+// update policies below only read raw_xml, so that is fine).
+// Keep raw_xml as `string` (NOT dynamic): FIXM is namespaced XML, not JSON, so
+// dynamic buys nothing and parse_xml() is brittle on the ns-prefixed keys - the
+// regex extraction in ExpandNasFlight()/ExpandNasWaypoint() is what parses it.
+
+
+.create-or-alter table nas_raw ingestion csv mapping "nas_raw_txt"
+```
+[
+  {"Column":"raw_xml", "Properties":{"Ordinal":"0"}}
+]
+```
+
+
+// ---------------------------------------------------------------------
+// Typed silver table: one row per flight message (scalar fields).
+// ---------------------------------------------------------------------
+.create-merge table nas_flight (
+    event_time:             datetime,   // flight/@timestamp (message time, ms)
+    gufi:                   string,     // globally-unique flight id (uuid)
+    callsign:               string,     // aircraftIdentification (e.g. SIA37)
+    flight_type:            string,     // SCHEDULED, ...
+    centre:                 string,     // controlling ARTCC (ZLA, ZAK, ...)
+    source:                 string,     // flight/@source (AH)
+    source_system:          string,     // flight/@system (SLC)
+    aircraft_model:         string,     // ICAO model (A359, B738, ...)
+    wake:                   string,     // wakeTurbulence L/M/H/J
+    performance:            string,     // aircraftPerformance A..D
+    registration:           string,     // tail number
+    aircraft_address:       string,     // ICAO 24-bit hex address
+    departure_point:        string,     // ICAO origin
+    arrival_point:          string,     // ICAO destination
+    departure_actual:       datetime,   // departure runway actual time
+    arrival_estimated:      datetime,   // arrival runway estimated time
+    beacon_code:            string,     // current squawk
+    computer_id:            string,
+    fdps_status:            string,     // ACTIVE, ...
+    operator:               string,     // operating organization (SIA, DAL)
+    assigned_altitude_ft:   real,
+    coordination_time:      datetime,
+    coordination_fix:       string,
+    requested_airspeed_kts: real,
+    nas_route_text:         string,
+    flight_plan_id:         string
+)
+
+// ---------------------------------------------------------------------
+// Typed silver table: exploded route waypoints (one row per
+// estimatedElapsedTime), joinable back to nas_flight on gufi.
+// ---------------------------------------------------------------------
+.create-merge table nas_flight_waypoint (
+    gufi:          string,
+    callsign:      string,
+    event_time:    datetime,
+    seq:           int,        // order within the route (0-based)
+    elapsed_min:   int,        // cumulative elapsed time from departure
+    location_type: string,     // "FIR" or "POINT"
+    fir:           string,     // FIR region code when location_type == "FIR"
+    lat:           real,       // latitude  when location_type == "POINT"
+    lon:           real        // longitude when location_type == "POINT"
+)
+
+
+// =====================================================================
+// Update policies
+// =====================================================================
+
+// ---- nas_flight ------------------------------------------------------
+.create-or-alter function ExpandNasFlight() {
+    nas_raw
+    | where raw_xml has "FlightMessageType"
+    | project
+        event_time             = todatetime(extract(@'timestamp="([^"]+)"', 1, raw_xml)),
+        gufi                   = extract(@'<gufi codeSpace="urn:uuid">([^<]+)</gufi>', 1, raw_xml),
+        callsign               = extract(@'aircraftIdentification="([^"]+)"', 1, raw_xml),
+        flight_type            = extract(@'flightType="([^"]+)"', 1, raw_xml),
+        centre                 = extract(@'\bcentre="([^"]+)"', 1, raw_xml),
+        source                 = extract(@'\bsource="([^"]+)"', 1, raw_xml),
+        source_system          = extract(@'\bsystem="([^"]+)"', 1, raw_xml),
+        aircraft_model         = extract(@'<icaoModelIdentifier>([^<]+)</icaoModelIdentifier>', 1, raw_xml),
+        wake                   = extract(@'wakeTurbulence="([^"]+)"', 1, raw_xml),
+        performance            = extract(@'aircraftPerformance="([^"]+)"', 1, raw_xml),
+        registration           = extract(@'registration="([^"]+)"', 1, raw_xml),
+        aircraft_address       = extract(@'aircraftAddress="([^"]+)"', 1, raw_xml),
+        departure_point        = extract(@'departurePoint="([^"]+)"', 1, raw_xml),
+        arrival_point          = extract(@'arrivalPoint="([^"]+)"', 1, raw_xml),
+        departure_actual       = todatetime(extract(@'<actual time="([^"]+)"', 1, raw_xml)),
+        arrival_estimated      = todatetime(extract(@'<estimated time="([^"]+)"', 1, raw_xml)),
+        beacon_code            = extract(@'<currentBeaconCode>([^<]+)</currentBeaconCode>', 1, raw_xml),
+        computer_id            = extract(@'computerId="([^"]+)"', 1, raw_xml),
+        fdps_status            = extract(@'fdpsFlightStatus="([^"]+)"', 1, raw_xml),
+        operator               = extract(@'<organization name="([^"]+)"', 1, raw_xml),
+        assigned_altitude_ft   = toreal(extract(@'<simple uom="FEET">([^<]+)</simple>', 1, raw_xml)),
+        coordination_time      = todatetime(extract(@'coordinationTime="([^"]+)"', 1, raw_xml)),
+        coordination_fix       = extract(@'<coordinationFix[^>]*\bfix="([^"]+)"', 1, raw_xml),
+        requested_airspeed_kts = toreal(extract(@'<nasAirspeed uom="KNOTS">([^<]+)</nasAirspeed>', 1, raw_xml)),
+        nas_route_text         = extract(@'nasRouteText="([^"]+)"', 1, raw_xml),
+        flight_plan_id         = extract(@'<flightPlan[^>]*\bidentifier="([^"]+)"', 1, raw_xml)
+}
+.alter table nas_flight policy update
+```
+[{"IsEnabled": true, "Source": "nas_raw", "Query": "ExpandNasFlight()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+// ---- nas_flight_waypoint --------------------------------------------
+// extract_all returns one [elapsedTime, innerXml] pair per estimatedElapsedTime
+// block; mv-expand (with item index for ordering) turns them into rows, then
+// each block yields either a <region> FIR or a <pos> lat/lon point.
+.create-or-alter function ExpandNasWaypoint() {
+    nas_raw
+    | where raw_xml has "FlightMessageType"
+    | project
+        gufi       = extract(@'<gufi codeSpace="urn:uuid">([^<]+)</gufi>', 1, raw_xml),
+        callsign   = extract(@'aircraftIdentification="([^"]+)"', 1, raw_xml),
+        event_time = todatetime(extract(@'timestamp="([^"]+)"', 1, raw_xml)),
+        blocks     = extract_all(@'<estimatedElapsedTime elapsedTime="([^"]+)">([\s\S]*?)</estimatedElapsedTime>', raw_xml)
+    | mv-expand with_itemindex=seq blocks
+    | extend elapsed = tostring(blocks[0]), inner = tostring(blocks[1])
+    | extend h = toint(extract(@'DT(\d+)H', 1, elapsed)),
+             m = toint(extract(@'H(\d+)M', 1, elapsed))
+    | extend fir = extract(@'<region airspaceType="FIR">([^<]+)</region>', 1, inner),
+             pos = extract(@'<pos>([^<]+)</pos>', 1, inner)
+    | project
+        gufi,
+        callsign,
+        event_time,
+        seq           = toint(seq),
+        elapsed_min   = toint(coalesce(h, 0) * 60 + coalesce(m, 0)),
+        location_type = iff(isnotempty(pos), "POINT", "FIR"),
+        fir,
+        lat           = toreal(tostring(split(pos, " ")[0])),
+        lon           = toreal(tostring(split(pos, " ")[1]))
+}
+.alter table nas_flight_waypoint policy update
+```
+[{"IsEnabled": true, "Source": "nas_raw", "Query": "ExpandNasWaypoint()", "IsTransactional": true, "PropagateIngestionProperties": true}]
+```
+
+
+// =====================================================================
+// Quick verification (run after some messages land)
+// =====================================================================
+// nas_flight
+// | summarize msgs = count(), flights = dcount(gufi), carriers = dcount(operator),
+//             last = max(event_time)
+//
+// nas_flight
+// | summarize by operator, aircraft_model
+// | order by operator asc
+//
+// nas_flight_waypoint
+// | where location_type == "POINT"
+// | project callsign, seq, elapsed_min, lat, lon
+// | order by callsign asc, seq asc

@@ -1,0 +1,40 @@
+// =====================================================================
+// 05_load_dim_equipment.kql  -  one-time load of the crosswalk master
+// dim_equipment is NOT streamed via Eventstream; load it once here.
+// Run this whole block in the Eventhouse KQL query editor (a management
+// command). Re-running appends duplicates, so clear first if reloading:
+//     .clear table dim_equipment data
+// Mirrors reference/equipment_registry.json.
+// =====================================================================
+
+.set-or-append dim_equipment <|
+datatable(
+    equipment_id:string, alarm_asset_name:string, bag_event_location_code:string,
+    equipment_type:string, process_step:string, terminal:string, sorter:string,
+    line:string, feeds_into:dynamic)
+[
+    "LIS-T1-ATR-1",      "ATR 01",            "LOV126",              "atr",          "ATR",           "T1", "",         "L0", dynamic(["LIS-T1-TC-1"]),
+    "LIS-T1-TC-1",       "TRACKING CELL 01",  "LOA106",              "tracking_cell","TRACKING_CELL", "T1", "",         "L0", dynamic(["LIS-T1-EBS-1","LIS-T1-EBS-2"]),
+    "LIS-T1-EBS-1",      "EBS 01",            "VS201508UPPER",       "ebs",          "EBS_IN",        "T1", "Sorter 1", "L1", dynamic(["LIS-T1-SCR-1"]),
+    "LIS-T1-EBS-2",      "EBS 02",            "VS201510LOWER",       "ebs",          "EBS_IN",        "T1", "Sorter 2", "L2", dynamic(["LIS-T1-SCR-2"]),
+    "LIS-T1-SCR-1",      "RTT 09",            "RTT: 09",             "screening",    "SCREENING",     "T1", "Sorter 1", "L1", dynamic(["LIS-T1-S1"]),
+    "LIS-T1-SCR-2",      "RTT 11",            "RTT: 11",             "screening",    "SCREENING",     "T1", "Sorter 2", "L2", dynamic(["LIS-T1-S2"]),
+    "LIS-T1-S1",         "SORTER 1",          "MU-168 -  Sorter 1",  "sorter",       "SORT",          "T1", "Sorter 1", "L1", dynamic(["LIS-T1-S1-CHUTE1","LIS-T1-S1-CHUTE2","LIS-T1-S1-CHUTE3"]),
+    "LIS-T1-S2",         "SORTER 2",          "MU-049 -  Sorter 2",  "sorter",       "SORT",          "T1", "Sorter 2", "L2", dynamic(["LIS-T1-S2-CHUTE11","LIS-T1-S2-CHUTE12","LIS-T1-S2-CHUTE13"]),
+    "LIS-T1-S1-CHUTE1",  "CHUTE 1",           "MU-168",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic(["LIS-T1-MU-168"]),
+    "LIS-T1-S1-CHUTE2",  "CHUTE 2",           "MU-170",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic(["LIS-T1-MU-170"]),
+    "LIS-T1-S1-CHUTE3",  "CHUTE 3",           "MU-201",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic(["LIS-T1-MU-201"]),
+    "LIS-T1-S2-CHUTE11", "CHUTE 11",          "MU-051",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic(["LIS-T1-MU-051"]),
+    "LIS-T1-S2-CHUTE12", "CHUTE 12",          "MU-053",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic(["LIS-T1-MU-053"]),
+    "LIS-T1-S2-CHUTE13", "CHUTE 13",          "MU-049",              "chute",        "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic(["LIS-T1-MU-049"]),
+    "LIS-T1-MU-168",     "MU 168",            "MU-168",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic([]),
+    "LIS-T1-MU-170",     "MU 170",            "MU-170",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic([]),
+    "LIS-T1-MU-201",     "MU 201",            "MU-201",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 1", "L1", dynamic([]),
+    "LIS-T1-MU-049",     "MU 049",            "MU-049",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic([]),
+    "LIS-T1-MU-051",     "MU 051",            "MU-051",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic([]),
+    "LIS-T1-MU-053",     "MU 053",            "MU-053",              "makeup_unit",  "MUP_DISCHARGE", "T1", "Sorter 2", "L2", dynamic([])
+]
+
+// Verify:
+// dim_equipment | count            // -> 20
+// dim_equipment | where alarm_asset_name == "CHUTE 13"   // -> feeds LIS-T1-MU-049

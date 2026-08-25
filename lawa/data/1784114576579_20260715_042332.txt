@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><ns5:MessageCollection xmlns:ns5="http://www.faa.aero/nas/3.0" xmlns:ns2="http://www.fixm.aero/base/3.0" xmlns:ns3="http://www.fixm.aero/flight/3.0" xmlns:ns4="http://www.fixm.aero/foundation/3.0">
+    <message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns5:FlightMessageType">
+        <flight xsi:type="ns5:NasFlightType" flightType="SCHEDULED" centre="ZKC" source="AH" system="SLC" timestamp="2026-07-15T11:22:56.413Z">
+            <agreed>
+                <route xsi:type="ns5:NasRouteType" atcIntendedRoute="KCVG./.VIH194060..PNH.J78.DRK.J231.HIPPI..GABBL.HLYWD1.KLAX/1414" nasRouteText="KCVG./.VIH194060..PNH.J78.DRK.J231.TNP.SEAVU2.KLAX/1414" initialFlightRules="IFR">
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT0H28M0S">
+                        <location>
+                            <region airspaceType="FIR">KZKC</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT1H23M0S">
+                        <location>
+                            <region airspaceType="FIR">KZFW</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT1H38M0S">
+                        <location>
+                            <region airspaceType="FIR">KZAB</region>
+                        </location>
+                    </estimatedElapsedTime>
+                    <estimatedElapsedTime elapsedTime="P0Y0M0DT3H2M0S">
+                        <location>
+                            <region airspaceType="FIR">KZLA</region>
+                        </location>
+                    </estimatedElapsedTime>
+                </route>
+            </agreed>
+            <aircraftDescription xsi:type="ns5:NasAircraftType" equipmentQualifier="L" tfmsSpecialAircraftQualifier="HEAVY_JET" aircraftAddress="769103" aircraftPerformance="D" aircraftQuantity="1" registration="9VDHC" wakeTurbulence="H">
+                <aircraftType>
+                    <icaoModelIdentifier>B77L</icaoModelIdentifier>
+                </aircraftType>
+                <capabilities standardCapabilities="STANDARD">
+                    <communication otherDataLinkCapabilities="CPDLCX 1FANS" selectiveCallingCode="MSCE">
+                        <communicationCode>E1 E2 E3 H M1 P2 Y</communicationCode>
+                        <dataLinkCode>J4 J5</dataLinkCode>
+                    </communication>
+                    <navigation otherNavigationCapabilities="RNP2">
+                        <navigationCode>D F G I W X</navigationCode>
+                        <performanceBasedCode>A1 B1 C1 D1 L1 O1 S2</performanceBasedCode>
+                    </navigation>
+                    <surveillance otherSurveillanceCapabilities="RSP180 CANMANDATE">
+                        <surveillanceCode>L B1 D1</surveillanceCode>
+                    </surveillance>
+                </capabilities>
+                <accuracy>
+                    <cmsFieldType phase="ARRIVAL" type="RNP" uom="NAUTICAL_MILES">1.0</cmsFieldType>
+                    <cmsFieldType phase="ENROUTE" type="RNP" uom="NAUTICAL_MILES">2.0</cmsFieldType>
+                    <cmsFieldType phase="DEPARTURE" type="RNP" uom="NAUTICAL_MILES">1.0</cmsFieldType>
+                </accuracy>
+            </aircraftDescription>
+            <arrival xsi:type="ns5:NasArrivalType" arrivalPoint="KLAX">
+                <arrivalAerodromeAlternate xsi:type="ns2:IcaoAerodromeReferenceType" code="KONT"/>
+                <runwayPositionAndTime>
+                    <runwayTime>
+                        <estimated time="2026-07-15T14:14:00Z"/>
+                    </runwayTime>
+                </runwayPositionAndTime>
+            </arrival>
+            <departure xsi:type="ns5:NasDepartureType" departurePoint="KCVG">
+                <runwayPositionAndTime>
+                    <runwayTime>
+                        <actual time="2026-07-15T10:32:00Z"/>
+                    </runwayTime>
+                </runwayPositionAndTime>
+            </departure>
+            <enRoute xsi:type="ns5:NasEnRouteType">
+                <beaconCodeAssignment>
+                    <currentBeaconCode>4051</currentBeaconCode>
+                </beaconCodeAssignment>
+            </enRoute>
+            <flightIdentification xsi:type="ns5:NasFlightIdentificationType" computerId="384" siteSpecificPlanId="285" aircraftIdentification="SIA7439"/>
+            <flightStatus xsi:type="ns5:NasFlightStatusType" fdpsFlightStatus="ACTIVE"/>
+            <gufi codeSpace="urn:uuid">3a7ee89e-4445-4744-bf5e-dbf18cb5e243</gufi>
+            <operator>
+                <operatingOrganization>
+                    <organization name="SIA"/>
+                </operatingOrganization>
+            </operator>
+            <supplementalData xsi:type="ns5:NasSupplementalDataType">
+                <additionalFlightInformation>
+                    <nameValue name="MSG_SEQ_NO" value="78889206"/>
+                    <nameValue name="FDPS_GUFI" value="us.fdps.2026-07-15T07:26:11Z.000/00/4B6"/>
+                    <nameValue name="FLIGHT_PLAN_SEQ_NO" value="3"/>
+                    <nameValue name="SOURCE_TIME_AND_SEQ" value="1122562634"/>
+                    <nameValue name="SOURCE_TIME" value="11_22_56"/>
+                    <nameValue name="FLIGHT_PLAN_REV_NO" value="01"/>
+                </additionalFlightInformation>
+            </supplementalData>
+            <assignedAltitude>
+                <simple uom="FEET">38000.0</simple>
+            </assignedAltitude>
+            <coordination coordinationTime="2026-07-15T11:22:00Z" coordinationTimeHandling="E">
+                <coordinationFix xsi:type="ns2:RelativePointType" fix="VIH">
+                    <distance uom="NAUTICAL_MILES">60.0</distance>
+                    <radial uom="DEGREES">194.0</radial>
+                </coordinationFix>
+            </coordination>
+            <flightPlan flightPlanRemarks="|CARGO FLIGHT ACASII EQUIPPED TCAS" identifier="KA267714B6"/>
+            <requestedAirspeed>
+                <nasAirspeed uom="KNOTS">481.0</nasAirspeed>
+            </requestedAirspeed>
+        </flight>
+    </message>
+</ns5:MessageCollection>

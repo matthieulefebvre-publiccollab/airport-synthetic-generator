@@ -1,0 +1,56 @@
+// =====================================================================
+// 03_materialized_views.kql  -  pre-aggregated gold layer for dashboards
+// Materialized views keep the dashboard tiles cheap and always-fresh.
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// Latest fblb KPI report per flight (arg_max on event_time).
+// Drives read-rate / first-bag / last-bag / missing tiles.
+// ---------------------------------------------------------------------
+.create-or-alter materialized-view with (backfill=true) mv_flight_kpi_latest on table report_flight_fblb
+{
+    report_flight_fblb
+    | summarize arg_max(event_time, *) by flight_id
+}
+
+// ---------------------------------------------------------------------
+// Bag read-rate by sorter over 30s bins (live throughput / dip detection).
+// A "read" = a MUP_DISCHARGE / TRANSFER_MUP_DISCHARGE tracking point.
+// ---------------------------------------------------------------------
+.create-or-alter materialized-view with (backfill=true) mv_sorter_readrate_30s on table bag_event
+{
+    bag_event
+    | extend sorter = case(
+        location has "Sorter 1", "Sorter 1",
+        location has "Sorter 2", "Sorter 2",
+        "Other")
+    | where tracking_point_type in ("EBS_IN", "MUP_DISCHARGE", "TRANSFER_MUP_DISCHARGE")
+    | summarize
+        arrived = countif(tracking_point_type == "EBS_IN"),
+        discharged = countif(tracking_point_type in ("MUP_DISCHARGE", "TRANSFER_MUP_DISCHARGE"))
+        by bin(event_time, 30s), sorter
+}
+
+// ---------------------------------------------------------------------
+// Active alarms by asset (arg_max keeps latest state per asset/start).
+// FAULT rows still in "Active" state surface the Chute 13 incident.
+// ---------------------------------------------------------------------
+.create-or-alter materialized-view with (backfill=true) mv_alarm_state_latest on table system_alarm_event
+{
+    system_alarm_event
+    | summarize arg_max(event_time, *) by asset_name, start_time
+}
+
+// ---------------------------------------------------------------------
+// EBS first-in / last-out per bag. A materialized view's summarize must be
+// the LAST operator, so dwell_seconds (a post-summarize calc) is computed by
+// the consumer query in 04 instead of here.
+// ---------------------------------------------------------------------
+.create-or-alter materialized-view with (backfill=true) mv_ebs_dwell on table bag_event
+{
+    bag_event
+    | where tracking_point_type in ("EBS_IN", "EBS_OUT")
+    | summarize ebs_in = minif(event_time, tracking_point_type == "EBS_IN"),
+                ebs_out = maxif(event_time, tracking_point_type == "EBS_OUT")
+        by bag_id, carrier, flight_number
+}
